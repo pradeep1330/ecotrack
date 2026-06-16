@@ -1,0 +1,33 @@
+name: CI Audit Flow
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build-and-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Git Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Configure Node.js Sandbox Environment
+        uses: actions/setup-node@v4
+        with:
+          node-style: 20
+
+      - name: Cache Node Modules
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-node-${{ hashFiles('**/package.json') }}
+          restore-keys: |
+            ${{ runner.os }}-node-
+
+      - name: Install Development Packages
+        run: npm ci
+
+      - name: Run Build Diagnostics Verification
+        run: npm run build
